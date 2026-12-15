@@ -1,0 +1,8 @@
+{
+  "name": "faceless-engine",
+  "private": true,
+  "description": "Canvas reel renderer driven by episodes/<slug>/timeline.json",
+  "dependencies": {
+    "puppeteer": "^23.11.1"
+  }
+}

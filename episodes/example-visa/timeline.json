@@ -1,0 +1,13 @@
+{
+ "keywords": ["thirty-five lakhs", "tap your card", "fraud", "token"],
+ "shots": [
+  {"at": 0, "src": "stills/tap_card.png", "focus": [0.49, 0.36], "zoom": [1.0, 1.15]},
+  {"at": "w:11", "src": "stills/tap_terminal.png", "focus": [0.54, 0.36], "zoom": [0.9, 1.05],
+   "labels": [{"at": "w:14", "point": [0.54, 0.36], "text": "payment terminal", "dx": -60, "dy": -160}]},
+  {"at": "w:30", "src": "stills/tap_exploded.png", "focus": [0.5, 0.38], "zoom": [1.0, 1.1],
+   "labels": [{"at": "w:32", "point": [0.28, 0.22], "text": "chip", "dx": -40, "dy": -110},
+              {"at": "w:34", "point": [0.86, 0.30], "text": "antenna coil", "dx": -60, "dy": -150}]},
+  {"at": "w:60", "src": "stills/tap_card.png", "focus": [0.24, 0.35], "zoom": [1.6, 1.9], "enter": "fade"}
+ ],
+ "counters": [{"from": "w:2", "to": "w:9", "hide": "w:10", "value": [0, 35], "suffix": " LPA", "sub": "VISA INDIA, ENGINEERS"}]
+}

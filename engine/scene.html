@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Generic reel renderer. Driven entirely by build/timeline.resolved.json (see tools/build.py).
+     Do not hand-code episode content here: put it in episodes/<slug>/timeline.json. -->
+<style>
+ @font-face{font-family:Inter;src:url(fonts/InterVariable.woff2) format('woff2');font-weight:100 900}
+ @font-face{font-family:JBM;src:url(fonts/JetBrainsMono-Medium.woff2) format('woff2');font-weight:500}
+ html,body{margin:0;background:#000;overflow:hidden}
+ canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const Wd=1080,Ht=1920,FPS=30;
+const cv=document.getElementById('c'),X=cv.getContext('2d');
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const eout=x=>1-Math.pow(1-clamp(x),3);
+const eback=x=>{x=clamp(x);const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const lerp=(a,b,k)=>a+(b-a)*k;
+let TL,WORDS,PHR=[],ACC='#FF6B2C',KEYSET=new Set();
+
+// ---------- image cache (lazy, bounded) ----------
+const cache=new Map();
+function img(url){if(cache.has(url)){const v=cache.get(url);cache.delete(url);cache.set(url,v);return v;}
+ const p=new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>{console.log('missing '+url);r(null)};im.src=url;});
+ cache.set(url,p);if(cache.size>90)cache.delete(cache.keys().next().value);return p;}
+
+// ---------- particles + grain ----------
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const P=[...Array(70)].map(()=>({x:rnd()*Wd,y:rnd()*Ht,r:1+rnd()*2.5,z:rnd(),vx:(rnd()-.5)*12,vy:-4-rnd()*10}));
+const G=document.createElement('canvas');G.width=270;G.height=480;const GX=G.getContext('2d');
+function overlays(t){
+ for(const p of P){const x=((p.x+p.vx*t*(.5+p.z))%Wd+Wd)%Wd,y=((p.y+p.vy*t*(.5+p.z))%Ht+Ht)%Ht;
+  X.fillStyle=`rgba(255,${200+p.z*40|0},${170+p.z*60|0},${.08+.22*p.z})`;X.beginPath();X.arc(x,y,p.r*(1+p.z),0,7);X.fill();}
+ const vg=X.createRadialGradient(540,880,500,540,880,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.65)');
+ X.fillStyle=vg;X.fillRect(0,0,Wd,Ht);
+ const im=GX.createImageData(270,480);let q=(Math.floor(t*FPS)*9301+49297)%233280;
+ for(let i=0;i<im.data.length;i+=4){q=(q*9301+49297)%233280;im.data[i]=im.data[i+1]=im.data[i+2]=q/233280*255;im.data[i+3]=255;}
+ GX.putImageData(im,0,0);X.save();X.globalAlpha=.05;X.globalCompositeOperation='overlay';X.drawImage(G,0,0,Wd,Ht);X.restore();
+}
+
+// ---------- shots ----------
+// shot: {start,end,frames:[url...] (1 = still), focus:[fx,fy], screen:[x,y], zoom:[z0,z1], enter, labels, counter}
+function shotAt(t){const S=TL.shots;let k=0;for(let i=0;i<S.length;i++)if(t>=S[i].start)k=i;return k;}
+async function drawShot(s,t,extraScale=1,blur=0,alpha=1){
+ if(!s)return null;
+ const n=s.frames.length,fi=n===1?0:Math.min(n-1,Math.max(0,Math.floor((t-s.start)*FPS)));
+ const im=await img(s.frames[fi]);if(!im)return null;
+ const base=s.fit==='contain'?Math.min(Wd/im.width,Ht/im.height):Math.max(Wd/im.width,Ht/im.height);
+ const k=ease(seg(t,s.start,s.end)), z=lerp(s.zoom[0],s.zoom[1],k)*extraScale, sc=base*z;
+ const f=s.focus,scr=[lerp(s.screen[0],(s.screen_to||s.screen)[0],k),lerp(s.screen[1],(s.screen_to||s.screen)[1],k)+Math.sin(t*1.3)*4];
+ const ox=f[0]*im.width,oy=f[1]*im.height, tx=scr[0]-ox*sc, ty=scr[1]-oy*sc;
+ X.save();X.globalAlpha=alpha;if(blur>0.3)X.filter=`blur(${blur}px)`;
+ if(s.blend)X.globalCompositeOperation=s.blend;
+ X.drawImage(im,tx,ty,im.width*sc,im.height*sc);X.restore();
+ return p=>[tx+p[0]*im.width*sc,ty+p[1]*im.height*sc];
+}
+function label(toScr,L,t){
+ const k=seg(t,L.t,L.t+.45);if(k<=0||!toScr)return;
+ const [x0,y0]=toScr(L.point),x1=x0+(L.dx||0),y1=y0+(L.dy||0),e=eout(k),xe=lerp(x0,x1,e),ye=lerp(y0,y1,e);
+ X.save();X.strokeStyle='#fff';X.lineWidth=1.6;X.beginPath();X.moveTo(x0,y0);X.lineTo(xe,ye);X.stroke();
+ X.fillStyle='#fff';X.beginPath();X.arc(x0,y0,7,0,7);X.fill();X.strokeStyle='rgba(255,255,255,.5)';X.lineWidth=1.5;X.beginPath();X.arc(x0,y0,15,0,7);X.stroke();
+ X.globalAlpha=clamp((k-.5)*2);X.font='400 30px Inter';const w=X.measureText(L.text).width+40,h=54;
+ const left=(L.dx||0)<0,bx=left?x1-8-w:x1+8,by=y1-h/2;
+ X.fillStyle='rgba(16,16,18,.85)';X.beginPath();X.roundRect(bx,by,w,h,12);X.fill();X.strokeStyle='rgba(255,255,255,.14)';X.lineWidth=1;X.stroke();
+ X.fillStyle='#fff';X.textBaseline='middle';X.fillText(L.text,bx+20,by+h/2+1);X.restore();
+}
+function counter(C,t){
+ const a=clamp((t-C.t0)*4)*clamp((C.t2-t)*4);if(a<=0)return;
+ const v=lerp(C.value[0],C.value[1],eout(seg(t,C.t0,C.t1)));
+ X.save();X.globalAlpha=a;X.textAlign='center';X.fillStyle='#fff';X.font='500 120px JBM';
+ X.fillText((C.prefix||'')+v.toFixed(C.decimals??0)+(C.suffix||''),540,C.y||1150);
+ if(C.sub){X.font='400 28px Inter';X.fillStyle='#8a8a8a';X.letterSpacing='2px';X.fillText(C.sub,540,(C.y||1150)+56);}
+ X.restore();
+}
+
+// ---------- captions (top, word by word, keyword selection box) ----------
+function buildPhrases(){PHR=[];let cur=[];
+ WORDS.forEach((w,i)=>{cur.push(i);const nx=WORDS[i+1];
+  if(!nx||/[.?!]$/.test(w[0])||cur.length>=7||(nx[1]-w[2])>=0.35||(/[,;:]$/.test(w[0])&&cur.length>=3)){PHR.push(cur);cur=[];}});}
+function caption(t){
+ let k=-1;for(let i=0;i<PHR.length;i++)if(t>=WORDS[PHR[i][0]][1]-0.05)k=i;if(k<0)return;
+ const ids=PHR[k],endT=WORDS[ids.at(-1)][2],nextT=PHR[k+1]?WORDS[PHR[k+1][0]][1]:1e9;
+ if(t>endT+0.8&&t<nextT-0.05)return;
+ const since=t-WORDS[ids[0]][1];
+ X.save();X.font='300 52px Inter';X.textBaseline='alphabetic';
+ const sp=14,widths=ids.map(i=>{X.font=(KEYSET.has(i)?'600':'300')+' 52px Inter';return X.measureText(WORDS[i][0]).width;});
+ // wrap into lines of max 900 px
+ const lines=[[]];let lw=0;ids.forEach((id,j)=>{const w=widths[j];if(lw+w>900&&lines.at(-1).length){lines.push([]);lw=0;}lines.at(-1).push(j);lw+=w+sp;});
+ const y0=250+(1-eout(since/.3))*14;X.globalAlpha=clamp(since/.18);
+ let box=null;
+ lines.forEach((ln,li)=>{const tw=ln.reduce((s,j)=>s+widths[j],0)+sp*(ln.length-1);let x=540-tw/2;const y=y0+li*66;
+  for(const j of ln){const id=ids[j],on=t>=WORDS[id][1]-0.02,key=KEYSET.has(id);
+   X.font=(key&&on?'600':'300')+' 52px Inter';X.fillStyle=on?'#fff':'#5f5f5f';X.fillText(WORDS[id][0],x,y);
+   const ww=X.measureText(WORDS[id][0]).width;
+   if(key&&on){if(box&&box.line===li&&box.last===id-1){box.x1=x+ww;box.last=id;}else if(!box)box={x0:x,x1:x+ww,y,line:li,last:id};}
+   x+=widths[j]+sp;}});
+ if(box){const bx=box.x0-12,by=box.y-48,bw=box.x1-box.x0+24,bh=64;X.strokeStyle=ACC;X.lineWidth=2.5;X.strokeRect(bx,by,bw,bh);
+  for(const [cx,cy] of [[bx,by],[bx+bw,by],[bx,by+bh],[bx+bw,by+bh]]){X.fillStyle='#fff';X.beginPath();X.arc(cx,cy,6,0,7);X.fill();X.strokeStyle=ACC;X.lineWidth=2;X.stroke();}}
+ X.restore();
+}
+
+// ---------- presenter (Akshay pop-ins from lipsync.mp4) ----------
+async function presenter(t){
+ for(const p of TL.popins){if(t<p.start-0.2||t>p.end+0.25||!p.frames.length)continue;
+  const fi=Math.min(p.frames.length-1,Math.max(0,Math.floor((t-p.start)*FPS)));const im=await img(p.frames[fi]);if(!im)return;
+  const kin=eback(seg(t,p.start-0.2,p.start+0.12)),kout=ease(seg(t,p.end,p.end+0.25)),k=kin*(1-kout);
+  const s=(TL.presenter_height||640)/im.height,w=im.width*s,h=im.height*s;
+  const x=540-w/2,y=Ht-h+(1-k)*(h*.45);
+  X.save();const g=X.createLinearGradient(0,Ht-h*0.9,0,Ht);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.75*k})`);X.fillStyle=g;X.fillRect(0,Ht-h*0.9,Wd,h*0.9);
+  X.globalAlpha=clamp(k*1.5);X.drawImage(im,x,y,w,h);X.restore();return;}
+}
+
+window.render=async function(t){
+ X.setTransform(1,0,0,1,0,0);X.fillStyle='#000';X.fillRect(0,0,Wd,Ht);
+ const S=TL.shots,k=shotAt(t),s=S[k],nx=S[k+1];
+ let toScr;
+ const inT=t-s.start;
+ if(s.enter==='zoom'&&k>0&&inT<0.35){const pull=eout(inT/.35);toScr=await drawShot(s,t,lerp(1.9,1,pull),(1-pull)*14);X.fillStyle=`rgba(0,0,0,${(1-pull)*.5})`;X.fillRect(0,0,Wd,Ht);}
+ else if(s.enter==='fade'&&k>0&&inT<0.3){await drawShot(S[k-1],t);toScr=await drawShot(s,t,1,0,inT/.3);}
+ else toScr=await drawShot(s,t);
+ if(nx&&nx.enter==='zoom'&&t>nx.start-0.25){const z=ease(seg(t,nx.start-0.25,nx.start));X.fillStyle='#000';X.fillRect(0,0,Wd,Ht);toScr=await drawShot(s,t,1+z*3,z*14);X.fillStyle=`rgba(0,0,0,${z*.5})`;X.fillRect(0,0,Wd,Ht);}
+ for(const L of s.labels||[])label(toScr,L,t);
+ for(const C of TL.counters||[])counter(C,t);
+ overlays(t);
+ await presenter(t);
+ caption(t);
+};
+window.grab=q=>cv.toDataURL('image/jpeg',q);
+window.init=async tl=>{TL=tl;WORDS=tl.words;ACC=tl.accent||ACC;KEYSET=new Set(tl.keyword_ids||[]);buildPhrases();
+ await document.fonts.load('300 52px Inter');await document.fonts.load('600 52px Inter');await document.fonts.load('500 120px JBM');return tl.duration;};
+</script></body></html>

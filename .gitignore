@@ -1,0 +1,22 @@
+# media never goes in git (lives in media_root / Google Drive)
+media/
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.png
+*.jpg
+*.jpeg
+*.blend
+*.blend1
+# secrets + machine config
+config.local.json
+.env
+*.key
+# deps
+node_modules/
+__pycache__/
+*.pyc
