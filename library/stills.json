@@ -1,0 +1,7 @@
+{
+ "_doc": "Reusable hero stills shared by every episode. Files live in <media>/library/stills/<category>/<name>.png (Google Drive); this catalog is in git. Use in a timeline as \"src\": \"lib:stills/<category>/<name>.png\". anchors = named label points (fractions of the image). prompt_key lets week.py skip prompts already in the library.",
+ "stills": [
+  {"file": "stills/payments/card_black_hero.png", "tags": ["card", "debit", "credit", "payment"], "anchors": {"chip": [0.24, 0.35], "center": [0.49, 0.36]},
+   "prompt_key": "", "aspect": "9:16", "note": "example entry: the tap-to-pay hero card (ep03). Copy the file there to use it."}
+ ]
+}

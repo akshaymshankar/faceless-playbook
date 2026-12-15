@@ -1,0 +1,4 @@
+{"_doc": "Two-plane parallax with a depth-of-field focus pull from the near object to the far one. Fill layers[].src and focusZ times.",
+ "type": "parallax", "cam": "right", "dof": 1.0,
+ "layers": [{"z": 0.35, "pos": [0.12, -0.02], "fit": 0.95, "blend": "lighten"},
+            {"z": -0.25, "pos": [-0.16, 0.12], "fit": 0.62}]}

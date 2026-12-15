@@ -16,3 +16,20 @@ Tip: build a reusable `.blend` with the studio lighting, black world and camera 
 
 Claude can help on the Nitro: it can write Blender Python (`blender -b file.blend -P script.py -a`) to build or
 render a shot headless.
+
+## Blender kit (v2): reusable hero scenes as code, both aspects
+`blender/kit/kit.py` is the shared studio (lights, camera rig with DOF, materials, parts, render settings, track export);
+`blender/kit/scenes/` are reusable shots driven by JSON specs in `blender/kit/specs/`:
+- `exploded_stack.py`: device layers float apart with saffron edge glow while the camera orbits (card, phone, any stack).
+- `data_flow.py`: real objects (phone, card, servers) joined by light paths, packets fly on cue, servers blink.
+- `hero_turntable.py`: one built-in part or a downloaded model (.glb/.obj/.fbx/.blend), orbit + push-in + shallow DOF.
+```
+blender -b -P blender/kit/scenes/data_flow.py -- --preview --stills 1 120 200 --out out/          # quick check (CPU ok)
+blender -b -P blender/kit/scenes/data_flow.py -- --gpu --anim --aspect long --spec blender/kit/specs/tatkal_route.json --out <media>/episodes/<slug>/blender/s05_long/
+blender -b -P blender/kit/scenes/data_flow.py -- --gpu --anim --aspect reel --spec ... --out <media>/episodes/<slug>/blender/s05_reel/
+```
+Render every hero shot in both aspects (the camera fits the short side, so framing holds) and use
+`"src": {"reel": "blender/s05_reel", "long": "blender/s05_long"}` in the timeline. Each render folder gets a
+`tracks.json` (2D positions of the named anchors), so engine labels can follow 3D parts: `labels[].track = "chip"`.
+New shot type? Add a scene script that imports `kit` instead of copying lighting/materials into a one-off file.
+Cloud sessions can preview with the `bpy` pip module (CPU, ~1-2 s per 40% frame); finals on the Nitro GPU.

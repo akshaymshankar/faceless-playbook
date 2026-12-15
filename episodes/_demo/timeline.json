@@ -1,0 +1,77 @@
+{
+ "engine": 2,
+ "format": "reel",
+ "captions": {
+  "keywords": ["no battery", "tap to pay", "copper coil", "secret key", "three hundred milliseconds", "useless"],
+  "ranges": [{"from": 0, "to": "say:So how@end", "style": "punch"}]
+ },
+ "music": {"mood": "trap"},
+ "scenes": [
+  {"at": 0, "preset": "hero-still", "src": "stills/tap_card.png", "focus": [0.49, 0.38]},
+
+  {"at": "say:So how does", "type": "parallax", "cam": "right", "dof": 1.0,
+   "focusZ": [["say:So how does", -0.25], ["say:under half", 0.35]],
+   "layers": [
+    {"src": "stills/tap_terminal.png", "z": 0.35, "pos": [0.12, -0.02], "focus": [0.54, 0.4], "fit": 0.95, "blend": "lighten"},
+    {"src": "stills/card_cut.png", "z": -0.25, "pos": [-0.16, 0.12], "focus": [0.49, 0.36], "fit": 0.62, "rot": -8}
+   ]},
+
+  {"at": "say:Let's design", "type": "title", "kicker": "Let's design", "title": "Tap to pay", "enter": "flash", "captions": false},
+
+  {"at": "say:Inside the card", "preset": "exploded-3", "open": ["say:Inside the card", "say:copper coil"],
+   "layers": [
+    {"src": "layers/layer_plastic.png"},
+    {"src": "layers/layer_coil.png"},
+    {"src": "layers/layer_chip.png"}
+   ],
+   "labels": [
+    {"at": "say:copper coil", "layer": 1, "point": [0.88, 0.2], "text": "copper coil", "dx": 40, "dy": -150},
+    {"at": "say:tiny chip", "layer": 2, "point": [0.24, 0.46], "text": "chip", "dx": -60, "dy": -140}
+   ]},
+
+  {"at": "say:The terminal sends out", "preset": "hero-still", "src": "stills/tap_terminal.png", "focus": [0.54, 0.38], "cam": "pushfast",
+   "labels": [{"at": "say:magnetic field", "screen": [0.5, 0.42], "style": "ring", "r": 90},
+              {"at": "say:thirteen point", "screen": [0.5, 0.6], "style": "tag", "text": "13.56 MHz"}]},
+
+  {"at": "say:Bring the card", "preset": "hero-still", "src": "stills/tap_exploded.png", "focus": [0.3, 0.26], "amount": 1.4, "enter": "match", "enterAt": [0.3, 0.3],
+   "labels": [{"at": "say:powers the chip", "point": [0.28, 0.22], "text": "chip wakes up", "sub": "NO BATTERY", "dx": 80, "dy": -150, "hot": true}]},
+
+  {"at": "say:The chip signs", "type": "terminal", "title": "secure element",
+   "lines": [
+    {"at": "say:The chip signs", "kind": "cmd", "text": "sign --txn 4821 --amount 1245"},
+    {"at": "say:secret key", "kind": "out", "text": "key: ●●●●●●●● (never leaves chip)"},
+    {"at": "say:never shares", "kind": "ok", "text": "cryptogram 9F26 A1B3 77C0 E2D4"}
+   ]},
+
+  {"at": "say:The terminal sends it", "type": "flow", "light": true, "enter": "flash",
+   "nodes": [
+    {"id": "card", "label": "Card", "sub": "signs", "at": "say:The terminal sends it"},
+    {"id": "pos", "label": "Terminal", "sub": "reader", "at": "say:sends it to"},
+    {"id": "net", "label": "Card network", "sub": "Visa / RuPay", "at": "say:card network"},
+    {"id": "bank", "label": "Your bank", "sub": "checks", "at": "say:Your bank", "hot": ["say:says yes", null]}
+   ],
+   "edges": [
+    {"from": "card", "to": "pos", "at": "say:sends it to"},
+    {"from": "pos", "to": "net", "at": "say:card network"},
+    {"from": "net", "to": "bank", "at": "say:Your bank"}
+   ]},
+
+  {"at": "say:All of that", "type": "bars", "title": "Tap to approved", "unit": "s", "enter": "flash",
+   "items": [
+    {"label": "Cash", "value": 20, "at": "say:All of that"},
+    {"label": "Card swipe", "value": 4, "at": "say:in about"},
+    {"label": "Tap to pay", "value": 0.3, "decimals": 1, "hot": true, "at": "say:three hundred"}
+   ]},
+
+  {"at": "say:Copy that", "type": "phone", "enter": "glitch", "clock": "11:02",
+   "notifs": [
+    {"at": "say:Copy that", "app": "Bank", "title": "₹1,245 paid", "body": "Tap at Cafe, approved"},
+    {"at": "say:it is useless", "app": "Bank", "title": "Replay blocked", "body": "Same cryptogram used twice", "bad": true}
+   ]},
+
+  {"at": "say:Comment TAP", "type": "comment", "word": "TAP", "prompt": "Comment for the prep materials", "captions": false}
+ ],
+ "overlays": [
+  {"type": "counter", "from": "say:under half", "to": "say:second?@end", "hide": "say:Let's design-0.4", "value": [0, 0.3], "decimals": 2, "suffix": " s", "sub": "TAP TO APPROVED"}
+ ]
+}

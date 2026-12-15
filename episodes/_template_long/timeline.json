@@ -1,0 +1,10 @@
+{
+ "engine": 2,
+ "format": "long",
+ "captions": {"style": "subtitle", "keywords": []},
+ "music": {"mood": "ambient"},
+ "scenes": [
+  {"at": 0, "preset": "chapter-card", "num": "01", "kicker": "Chapter", "title": "<Chapter title>", "enter": "cut"}
+ ],
+ "overlays": []
+}

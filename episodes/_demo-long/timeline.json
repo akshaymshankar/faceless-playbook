@@ -1,0 +1,175 @@
+{
+ "engine": 2,
+ "format": "long",
+ "captions": {
+  "style": "subtitle",
+  "keywords": [
+   "bots",
+   "atomic update",
+   "locked",
+   "TATKAL"
+  ]
+ },
+ "music": {
+  "mood": "ambient"
+ },
+ "scenes": [
+  {
+   "at": 0,
+   "preset": "chapter-card",
+   "num": "01",
+   "kicker": "Chapter",
+   "title": "The ten o'clock rush",
+   "enter": "cut"
+  },
+  {
+   "at": "say:Half the logins",
+   "type": "stats",
+   "items": [
+    {
+     "at": "say:Half the logins",
+     "value": "50%",
+     "label": "of logins at 10 AM",
+     "hot": true
+    },
+    {
+     "at": "say:They are bots",
+     "value": "bots",
+     "label": "not people"
+    }
+   ]
+  },
+  {
+   "at": "say:How a seat",
+   "preset": "chapter-card",
+   "num": "02",
+   "kicker": "Chapter",
+   "title": "How a seat is locked"
+  },
+  {
+   "at": "say:The seat count",
+   "type": "code",
+   "title": "seat_lock.sql",
+   "code": "BEGIN;\nUPDATE seats SET left = left - 1\nWHERE train = 12673 AND left > 0;\n-- 0 rows? sold out, no double booking\nCOMMIT;",
+   "highlight": [
+    {
+     "at": "say:single step",
+     "lines": [
+      2,
+      3
+     ]
+    },
+    {
+     "at": "say:never get",
+     "lines": [
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "at": "say:Your seat is locked",
+   "type": "seq",
+   "actors": [
+    {
+     "id": "you",
+     "label": "You"
+    },
+    {
+     "id": "app",
+     "label": "IRCTC"
+    },
+    {
+     "id": "pay",
+     "label": "Payment"
+    }
+   ],
+   "msgs": [
+    {
+     "from": "you",
+     "to": "app",
+     "text": "book lower berth",
+     "at": "say:Your seat is locked"
+    },
+    {
+     "from": "app",
+     "to": "app",
+     "text": "lock seat 5 min",
+     "at": "say:for a few minutes"
+    },
+    {
+     "from": "you",
+     "to": "pay",
+     "text": "pay",
+     "at": "say:while you pay"
+    },
+    {
+     "from": "pay",
+     "to": "app",
+     "text": "failed",
+     "at": "say:payment fails",
+     "bad": true,
+     "reply": true
+    },
+    {
+     "from": "app",
+     "to": "app",
+     "text": "lock expires -> pool",
+     "at": "say:lock expires"
+    }
+   ]
+  },
+  {
+   "at": "say:Comment TATKAL",
+   "preset": "cta-comment",
+   "word": "TATKAL"
+  },
+  {
+   "at": "say:It is ten in",
+   "preset": "broll-film",
+   "src": "broll:trains/platform_crowd_morning.mp4",
+   "in": 0,
+   "auto_broll": true,
+   "_why": "busy, crowd, morning, people, platform, queue"
+  },
+  {
+   "at": "say:Every one of them",
+   "preset": "broll-film",
+   "src": "broll:city/phone_upi_payment_shop.mp4",
+   "in": 0,
+   "auto_broll": true,
+   "_why": "app, card, checkout, mobile, money, pay"
+  },
+  {
+   "at": "say:Behind the app, one",
+   "preset": "broll-film",
+   "src": "broll:tech/server_room_racks.mp4",
+   "in": 0,
+   "auto_broll": true,
+   "_why": "cloud, datacenter, rack, racks, room, server"
+  },
+  {
+   "at": "say:Engineers call this an",
+   "preset": "broll-film",
+   "src": "broll:tech/laptop_coding_dark.mp4",
+   "in": 0,
+   "auto_broll": true,
+   "_why": "coding, developer, engineer, laptop"
+  }
+ ],
+ "overlays": [
+  {
+   "type": "chapter",
+   "at": 1.5,
+   "hide": "say:How a seat-0.8",
+   "num": "01",
+   "title": "The ten o'clock rush"
+  },
+  {
+   "type": "chapter",
+   "at": "say:How a seat+1.5",
+   "num": "02",
+   "title": "How a seat is locked"
+  }
+ ]
+}

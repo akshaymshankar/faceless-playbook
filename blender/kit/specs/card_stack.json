@@ -1,0 +1,6 @@
+{"seconds": 6, "open": [0.6, 2.6], "orbit": [-25, 20],
+ "layers": [
+  {"name": "back", "kind": "slab", "w": 8.56, "h": 5.398, "t": 0.03, "r": 0.318},
+  {"name": "coil", "kind": "coil", "w": 8.0, "h": 4.85, "turns": 5, "hot": [2.8, 6]},
+  {"name": "chip", "kind": "chip", "w": 1.2, "pos": [-2.6, 0.45]},
+  {"name": "front", "kind": "slab", "w": 8.56, "h": 5.398, "t": 0.03, "r": 0.318, "glass": true}]}

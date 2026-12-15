@@ -13,3 +13,11 @@ Quality bar: speedy_devv reels (dark, cinematic, photo-real hero objects, slow p
 - Writing: hook opens with the thing ("Your debit card has no battery."), one relatable story, simple
   mechanism-by-mechanism explanation, CTA "Comment X and I'll send you the prep materials." No "Bro", no fillers.
 - Topics that perform: physical/everyday mechanisms (touchscreens, keyboards, tap to pay) beat company lists.
+
+## Long-form (16:9) additions
+- Frame 1920x1080. Hero centred slightly above middle; captions bottom (subtitle style, two lines, keyword saffron);
+  face pop-ins bottom-right (captions shift left while the face is up); chapter tag top-left.
+- Pace: a new visual every 4-8 s, motion always on. Chapter card at each chapter (dip to black in).
+- Visual mix: 2.5D stills + diagrams for mechanisms, B-roll for context, full 3D for 3-5 hero moments only.
+- Music sits lower than in reels (ambient bed), swells on chapter cards.
+- One square plate on pure black works in both formats: the engine feathers the edges and recomposes per format.
