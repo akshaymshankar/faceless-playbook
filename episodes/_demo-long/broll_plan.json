@@ -1,0 +1,67 @@
+{
+ "plan": [
+  {
+   "say": "It is ten in",
+   "clip": "platform-crowd-morning",
+   "file": "trains/platform_crowd_morning.mp4",
+   "in": 0,
+   "score": 3.0,
+   "why": [
+    "busy",
+    "crowd",
+    "morning",
+    "people",
+    "platform",
+    "queue"
+   ],
+   "beat": "It is ten in the morning."
+  },
+  {
+   "say": "Every one of them",
+   "clip": "phone-upi-payment-shop",
+   "file": "city/phone_upi_payment_shop.mp4",
+   "in": 0,
+   "score": 2.75,
+   "why": [
+    "app",
+    "card",
+    "checkout",
+    "mobile",
+    "money",
+    "pay"
+   ],
+   "beat": "Every one of them wants the same few seats on the same few trains."
+  },
+  {
+   "say": "Behind the app, one",
+   "clip": "server-room-racks",
+   "file": "tech/server_room_racks.mp4",
+   "in": 0,
+   "score": 3.0,
+   "why": [
+    "cloud",
+    "datacenter",
+    "rack",
+    "racks",
+    "room",
+    "server"
+   ],
+   "beat": "Behind the app, one database decides who gets each seat."
+  },
+  {
+   "say": "Engineers call this an",
+   "clip": "laptop-coding-dark",
+   "file": "tech/laptop_coding_dark.mp4",
+   "in": 0,
+   "score": 3.0,
+   "why": [
+    "coding",
+    "developer",
+    "engineer",
+    "laptop"
+   ],
+   "beat": "Engineers call this an atomic update, and it is the heart of the whole system."
+  }
+ ],
+ "gaps": []
+}

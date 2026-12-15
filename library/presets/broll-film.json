@@ -1,0 +1,2 @@
+{"_doc": "User-supplied B-roll clip with our film grade and a slow push. Set src and in (seconds into the clip).",
+ "type": "broll", "grade": "film", "cam": "push", "amount": 0.8, "enter": "blur"}

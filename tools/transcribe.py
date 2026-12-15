@@ -35,7 +35,8 @@ sp = rep / "script.md"
 if sp.exists():
     m = re.search(r"^## Narration\s*\n(.*?)(?=^## |\Z)", sp.read_text(encoding="utf-8"), re.S | re.M)
     if m:
-        narr = re.sub(r"\[[^\]]*\]|\([^)]*\)|[*_>#`]", " ", m.group(1))
+        body = "\n".join(l for l in m.group(1).splitlines() if not l.lstrip().startswith(("#", ">", "|", "<!--")))  # chapter heads, cues
+        narr = re.sub(r"\[[^\]]*\]|\([^)]*\)|[*_>#`]", " ", body)
         script_words = narr.split()
 
 segs, _ = model.transcribe(str(ep / "build" / "voice.wav"), language="en", word_timestamps=True, vad_filter=False,
@@ -56,6 +57,7 @@ if script_words:
           " (below 0.85 = recording differs from script, check captions)")
 
 save_json(rep / "words.json", words, compact=True)
+(rep / ".words_draft").unlink(missing_ok=True)  # real timings replace any draft (tools/draft_words.py)
 
 
 def ts(x):

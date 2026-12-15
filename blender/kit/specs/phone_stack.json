@@ -1,0 +1,7 @@
+{"seconds": 7, "open": [0.8, 3.0], "orbit": [-30, 15],
+ "layers": [
+  {"name": "back glass", "kind": "slab", "w": 7.1, "h": 14.7, "t": 0.08, "r": 1.0, "glass": true},
+  {"name": "wireless coil", "kind": "coil", "w": 4.5, "h": 4.5, "turns": 9, "hot": [3.4, 7]},
+  {"name": "battery", "kind": "slab", "w": 6.4, "h": 8.0, "t": 0.5, "r": 0.4, "mat": "brushed_alu"},
+  {"name": "logic board", "kind": "pcb", "w": 6.4, "h": 5.0},
+  {"name": "display", "kind": "slab", "w": 7.1, "h": 14.7, "t": 0.1, "r": 1.0}]}

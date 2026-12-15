@@ -1,0 +1,9 @@
+{"seconds": 8,
+ "nodes": [{"name": "phone", "kind": "phone", "pos": [-48, 0]},
+           {"name": "gateway", "kind": "server", "pos": [-16, 0], "units": 4},
+           {"name": "seat db", "kind": "server", "pos": [16, 0], "units": 8},
+           {"name": "payment", "kind": "server", "pos": [48, 0], "units": 5}],
+ "edges": [{"from": "phone", "to": "gateway", "at": [0.8, 1.8], "count": 3},
+           {"from": "gateway", "to": "seat db", "at": [2.2, 3.4], "count": 3},
+           {"from": "seat db", "to": "payment", "at": [3.8, 5.0], "count": 2},
+           {"from": "payment", "to": "phone", "at": [5.6, 7.0], "count": 2, "color": [0.25, 1.0, 0.45]}]}

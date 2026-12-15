@@ -1,0 +1,2 @@
+{"_doc": "Rendered Blender hero shot (mp4 or PNG folder). Labels can pin to exported 3D tracks: labels[].track = object name.",
+ "type": "clip", "cam": "hold", "amount": 0.3, "enter": "zoom"}

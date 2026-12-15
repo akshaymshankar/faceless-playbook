@@ -1,0 +1,4 @@
+{"reels": [
+  {"slug": "_demo-reel-bots", "from": "say:It is ten in", "to": "say:They are bots@end", "cta": "TATKAL"},
+  {"slug": "_demo-reel-lock", "from": "say:Behind the app", "to": "say:back to the pool@end", "cta": "TATKAL"}
+]}

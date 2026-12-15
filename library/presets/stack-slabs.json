@@ -1,0 +1,5 @@
+{"_doc": "System layer stack from flat slabs with text (App / OS / Hardware). No images needed.",
+ "type": "explode", "cam": "orbit", "gap": 0.17, "thick": 0.03,
+ "layers": [{"slab": {"w": 0.8, "h": 0.8, "color": "#1b1b1f", "text": "Hardware", "grid": true}},
+            {"slab": {"w": 0.8, "h": 0.8, "color": "#26262b", "text": "Kernel"}},
+            {"slab": {"w": 0.8, "h": 0.8, "color": "#33231b", "text": "App"}}]}

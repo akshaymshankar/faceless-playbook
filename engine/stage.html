@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Library v2 renderer (reels 9:16 + long-form 16:9 from one timeline). Driven by build/<format>/timeline.resolved.json
+     made by tools/assemble.py. Never hand-code an episode here: write episodes/<slug>/timeline.json.
+     Components live in lib/*.js; catalog in library/README.md. v1 (engine/scene.html + tools/build.py) is untouched. -->
+<style>
+ @font-face{font-family:Inter;src:url(fonts/InterVariable.woff2) format('woff2');font-weight:100 900}
+ @font-face{font-family:JBM;src:url(fonts/JetBrainsMono-Medium.woff2) format('woff2');font-weight:100 900}
+ html,body{margin:0;background:#000;overflow:hidden} canvas{display:block}
+</style>
+<script src="lib/core.js"></script>
+<script src="lib/rigs.js"></script>
+<script src="lib/transitions.js"></script>
+<script src="lib/fx.js"></script>
+<script src="lib/labels.js"></script>
+<script src="lib/diagrams.js"></script>
+<script src="lib/captions.js"></script>
+<script src="lib/presenter.js"></script>
+</head>
+<body><canvas id="c"></canvas>
+<script>
+let TL, F, SC = [], X, CA, CB;
+const DEFAULT_ENTER = { reel: 'zoom', long: 'blur' };
+
+function sceneAt(t) { let k = 0; for (let i = 0; i < SC.length; i++) if (t >= SC[i].start) k = i; return k; }
+function trOf(s, k) { if (k === 0) return null; const tr = LIB.transitions[s.enter || TL.enter || DEFAULT_ENTER[F.name]] || LIB.transitions.cut; return { tr, dur: s.enterDur ?? tr.dur, pre: tr.pre }; }
+
+async function drawScene(C, s, t) {
+  const type = LIB.scenes[s.type]; if (!type) { console.log('unknown scene type ' + s.type); return; }
+  await type.prep(s, t);
+  C.save(); C.fillStyle = s.light ? LIB.theme.light.bg : '#000'; C.fillRect(0, 0, F.W, F.H);
+  type.draw(C, F, s, t); C.restore();
+  C.save(); LIB.drawLabels(C, F, s, t, s.light); C.restore();
+}
+
+window.render = async function (t) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none';
+  const k = sceneAt(t), s = SC[k];
+  // are we inside a transition window (into the next scene, or just after entering this one)?
+  let A = null, B = null, info = null;
+  const nx = SC[k + 1], tn = nx && trOf(nx, k + 1);
+  if (tn && tn.dur && t >= nx.start - tn.dur * tn.pre) { A = s; B = nx; info = tn; }
+  else { const tc = trOf(s, k); if (tc && tc.dur && t < s.start + tc.dur * (1 - tc.pre)) { A = SC[k - 1]; B = s; info = tc; } }
+  if (A && B) {
+    const p = LIB.clamp((t - (B.start - info.dur * info.pre)) / info.dur);
+    await drawScene(CA.getContext('2d'), A, t); await drawScene(CB.getContext('2d'), B, t);
+    X.save(); info.tr.draw(X, F, CA, CB, p, B); X.restore();
+  } else await drawScene(X, s, t);
+
+  const light = (A && B ? (t < B.start ? A : B) : s).light;
+  for (const o of TL.overlays || []) { const fn = LIB.overlays[o.type]; if (fn) { X.save(); await fn(X, F, o, t); X.restore(); } }
+  X.save(); LIB.fx(X, F, t, { ...(TL.fx || {}), ...(s.fx || {}) }, light); X.restore();
+  const pres = LIB.presenterAmount(TL.popins, t);
+  await LIB.drawPresenter(X, F, t, TL.popins, TL.presenter || {});
+  const shiftLeft = F.name === 'long' && (TL.presenter?.place || F.presenter.place) === 'bottom-right' ? pres * 0.1 : 0;
+  X.save(); LIB.drawCaptions(X, F, t, TL.captions || {}, { light, sceneOff: s.captions === false, cx: 0.5 - shiftLeft }); X.restore();
+};
+window.grab = q => document.getElementById('c').toDataURL('image/jpeg', q);
+window.init = async tl => {
+  TL = tl; F = LIB.FORMATS[tl.format || 'reel'];
+  if (tl.accent) LIB.theme.accent = tl.accent;
+  const cv = document.getElementById('c'); cv.width = F.W; cv.height = F.H; X = cv.getContext('2d');
+  CA = LIB.canvas(F.W, F.H); CB = LIB.canvas(F.W, F.H);
+  SC = tl.scenes;
+  LIB.initCaptions(tl.words, tl.keyword_ids);
+  for (const w of [300, 400, 500, 600, 700, 800]) await document.fonts.load(`${w} 40px Inter`);
+  await document.fonts.load('500 40px JBM');
+  return tl.duration;
+};
+</script></body></html>

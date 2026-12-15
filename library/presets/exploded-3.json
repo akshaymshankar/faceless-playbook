@@ -1,0 +1,2 @@
+{"_doc": "Three cut-out layers (bottom first) open into a 3/4 exploded stack with saffron edge glow. Set open:[t0,t1] and layers[].src.",
+ "type": "explode", "cam": "push", "gap": 0.2, "size": 0.5, "tiltDeg": 40, "squash": 0.58}

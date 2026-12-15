@@ -46,3 +46,25 @@ You are producing short vertical reels (1080x1920, 30 fps, 45-90 s) for Akshay's
 - Show cheap previews first (`--stills`, a 10 s test) before full renders.
 - After each step, update `episodes/<slug>/status.md` and commit text files (`git add episodes/<slug> && git commit`).
 - If a rule here is wrong or a step changed, fix this repo in the same session so the next session inherits it.
+
+## Two formats, one library (v2, from 2026-12-15)
+- **Long-form 16:9 (~20 min, 2 a week) is scripted first; 3-4 reels (9:16) are cut from each.** `workflow/10-long-form.md`.
+- **Batch the week**: one script day, one recording session, one ChatGPT image session (`tools/week.py`, `workflow/12-weekly-batch.md`).
+- **Full 3D only for hero moments** (3-5 per long video, reused in its reels). Elsewhere: 2.5D stills, diagrams, B-roll.
+- New episodes use the library engine: `timeline.json` with `"engine": 2` + `tools/assemble.py` (`workflow/13-library.md`).
+  Each video is assembly: components and presets in `library/README.md`, 3D scenes in `blender/kit/`. If a setup is
+  built twice, make it a preset or kit spec. v1 (`build.py` + `scene.html`) stays for episodes already in progress.
+- Write times as `"say:<phrase>"` and draft timings with `tools/draft_words.py` so the timeline exists before recording.
+- B-roll: Akshay supplies clips in `<media>/broll/`; Claude indexes, tags (looks at contact sheets), matches and places
+  them with `tools/broll.py` and lists gaps (`workflow/11-broll.md`).
+- Check `assemble.py --sheet` in BOTH formats before full renders; fix every PACE and MISSING MEDIA warning.
+
+| # | Step (v2) | Command |
+|---|-----------|---------|
+| 0 | Week + episodes | `python tools/week.py new <week> --long <slug> --reels <r1> <r2> <r3>` |
+| 1 | Long script, reels.json, timeline on draft timings | `python tools/draft_words.py <slug>`, `python tools/assemble.py <slug> --silent --sheet 5` |
+| 1b| Session sheets | `python tools/week.py pack <week>` |
+| 2-4 | Voice, timings, face moments | as v1 (clean_voice, transcribe, pick_popins) |
+| 5 | Stills / 3D / B-roll | image session, `blender/kit` (brother), `python tools/broll.py index / match / place <slug>` |
+| 8 | Check + render | `python tools/assemble.py <slug> --sheet 5`, `--range a b`, then full `--workers 4` |
+| 10 | Reels | `python tools/cut_reels.py <long-slug>`, then per reel: transcribe (if takes), pick_popins, face, assemble |
