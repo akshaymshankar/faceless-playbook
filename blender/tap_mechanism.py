@@ -448,7 +448,7 @@ def build(a):
     leds = []
     for i in range(4):
         mled, s_led, _ = glow_mat(f"led{i}", (0.1, 1.0, 0.35), 0.0)
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.16, depth=0.06, location=((i - 1.5) * 0.7, SCY + 4.0, TT + 0.02))
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.16, depth=0.06, location=((i - 1.5) * 0.7, SCY - 3.75, TT + 0.02))
         led = bpy.context.object
         led.name = f"status_led{i}"
         led.data.materials.append(mled)
@@ -626,6 +626,10 @@ def build(a):
     gb = m_glass.node_tree.nodes["Principled BSDF"]
     for f, v in [(1, 1.0), (415, 1.0), (440, 0.4), (640, 0.4), (680, 1.0)]:
         node_key(gb.inputs["Alpha"], f, v)
+    for mat, lo in ((m_black, 0.18), (m_back, 0.35)):
+        nb = mat.node_tree.nodes["Principled BSDF"]
+        for f, v in [(1, 1.0), (470, 1.0), (495, lo), (645, lo), (675, 1.0)]:
+            node_key(nb.inputs["Alpha"], f, v)
     sbsdf = m_screen.node_tree.nodes["Principled BSDF"]
     for f, v in [(1, 1.0), (415, 1.0), (440, 0.2), (640, 0.2), (680, 1.0)]:
         node_key(sbsdf.inputs["Alpha"], f, v)
@@ -687,18 +691,21 @@ def build(a):
     # E-G: low 3/4 view across the reader so the field lines rise into the card.
     H0 = CARD_HI
     chip_c = world(chip, 270)
+    card_380, card_410 = world(card, 380), world(card, 410)
     tap_c = Vector((0, SCY + 0.2, TT + 1.0))
     cam_keys = [
         (1, H0 + Vector((3.0, -23.0, 11.0)), H0 + Vector((0, 0.6, -1.2))),
         (90, H0 + Vector((2.0, -17.0, 8.5)), H0 + Vector((0, 0.6, -1.1))),
         (200, H0 + Vector((6.0, -23.0, 16.0)), H0 + Vector((0, 0.4, -0.4))),
-        (245, chip_c + Vector((-2.0, -7.0, 3.0)), chip_c + Vector((0.3, 0, -0.5))),
-        (290, chip_c + Vector((-1.0, -5.5, 2.5)), chip_c + Vector((0.3, 0, -0.4))),
+        (245, chip_c + Vector((-1.6, -5.0, 2.4)), chip_c + Vector((0.0, 0, -0.25))),
+        (290, chip_c + Vector((-0.9, -4.2, 2.0)), chip_c + Vector((0.0, 0, -0.2))),
         (330, H0 + Vector((5.0, -21.0, 14.0)), H0 + Vector((0, 0.4, -0.6))),
-        (360, H0 + Vector((4.0, -20.0, 12.0)), H0 + Vector((0, 0.4, -1.0))),
+        (360, H0 + Vector((5.0, -21.0, 12.0)), H0 + Vector((1.2, 0.4, -1.0))),
+        (380, card_380 + Vector((4.0, -21.0, 12.0)), card_380 + Vector((0, 0.4, -1.4))),
+        (410, card_410 + Vector((7.0, -23.0, 12.0)), card_410 + Vector((0, 0, -2.6))),
         (440, tap_c + Vector((12.0, -26.0, 12.0)), tap_c + Vector((0, 0, -1.8))),
-        (520, tap_c + Vector((11.0, -21.0, 7.5)), tap_c + Vector((0, 0, -1.6))),
-        (650, tap_c + Vector((9.0, -18.0, 6.5)), tap_c + Vector((0, 0, -1.4))),
+        (500, tap_c + Vector((8.5, -16.0, 6.5)), tap_c + Vector((0, -0.6, -1.3))),
+        (650, tap_c + Vector((6.5, -13.0, 5.5)), tap_c + Vector((0, -0.8, -1.2))),
         (720, tap_c + Vector((8.0, -20.0, 8.0)), tap_c + Vector((0, 0.5, -0.6))),
     ]
     for f, cl, tl in cam_keys:
