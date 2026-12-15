@@ -4,32 +4,23 @@ Approved story version: v3 (project files tech-breakdowns/ep04-irctc-tatkal/scri
 Hook: "It's eleven A.M. Tatkal just opened. You want a lower berth on Cheran Express, Chennai to Coimbatore. So do thousands of other people."
 
 ## Narration
-[TITLE · RailOne logo]
 Let's design the Tatkal system.
 
-[HOOK]
 It's eleven A.M. Tatkal just opened. You want a lower berth on Cheran Express, Chennai to Coimbatore. So do thousands of other people.
 You tap Book Now. Here's what happens in the next few seconds.
 
-[STEP 1 · THE GATE]
 First, the gate. Bots are blocked at the edge, and you prove it's you with an Aadhaar OTP.
 
-[STEP 2 · THE RACE]
 Next, the race. One lower berth is left. You and someone in Madurai tap at the same moment. If the system checked, then subtracted, you'd both get it. So the check and the minus one happen in a single atomic step. You get the berth. They get "not available".
 
-[STEP 3 · THE PAYMENT]
 Now you pay. Your berth is locked for you, for a few minutes. You pay by UPI. Money gone. And then, "Booking failed".
 
-[STEP 4 · WHY IT FAILED]
 Why? Your bank, the payment gateway and the railways are three separate systems. Your bank said yes, but that yes reached the railways too late. Your lock had expired, and the berth went to the next person.
 
-[STEP 5 · THE REFUND]
 So your money is stuck in the middle. A reconciliation job matches every bank payment against every booking. A payment with no ticket gets refunded automatically.
 
-[STEP 6 · STOP BY STOP]
 One last trick. Book only Chennai to Salem, and the berth isn't wasted. It's sold stop by stop, so someone boarding at Salem takes the rest.
 
-[CTA]
 So next time Tatkal fails you, you'll know which step broke. Comment TATKAL, and I'll send you the prep materials.
 
 ## Shots
