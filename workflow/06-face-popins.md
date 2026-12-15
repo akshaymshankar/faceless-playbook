@@ -21,6 +21,15 @@ pip install -r requirements.txt
 huggingface-cli download ByteDance/LatentSync-1.5 whisper/tiny.pt --local-dir checkpoints
 huggingface-cli download ByteDance/LatentSync-1.5 latentsync_unet.pt --local-dir checkpoints
 ```
+**RTX 50-series (e.g. the brother's RTX 5050, Blackwell sm_120):** LatentSync pins torch 2.5.1 (CUDA 12.1), which
+can't run on these cards ("no kernel image" / "sm_120 is not compatible"). After `pip install -r requirements.txt`,
+replace torch with a CUDA 12.8 build and check it:
+```
+pip install --force-reinstall torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
+python -c "import torch;print(torch.cuda.get_device_name(0), torch.cuda.get_arch_list())"   # must list sm_120
+```
+Update the NVIDIA driver first (GeForce/NVIDIA App). An 8 GB card fits LatentSync 1.5 (not 1.6): close Chrome
+and Blender while it runs.
 Then in `config.local.json` set `latentsync_dir` (C:\tools\LatentSync) and `latentsync_python`
 (`...\miniconda3\envs\latentsync\python.exe`). Test on one segment: `python tools/lipsync.py <slug> --only 0`.
 If the mouth looks soft, try `--steps 30`; if it jitters, lower `--guidance` to 1.2.

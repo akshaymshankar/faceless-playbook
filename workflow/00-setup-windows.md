@@ -28,8 +28,10 @@ notepad config.local.json   # set media_root to the synced Faceless folder
 ```powershell
 nvidia-smi
 ```
-Note the GPU memory. LatentSync 1.5 needs about 8 GB (RTX 4060 laptop = 8 GB OK; RTX 4050 = 6 GB, may not fit:
-then use MuseTalk or the ElevenLabs fallback, see 06). For GPU Whisper also run:
+Note the GPU name and memory. LatentSync 1.5 needs about 8 GB (RTX 4060 / RTX 5050 laptop = 8 GB OK;
+RTX 4050 = 6 GB, may not fit: then use MuseTalk or the ElevenLabs fallback, see 06).
+RTX 50-series cards need PyTorch built for CUDA 12.8 (see 06). If GPU Whisper errors on them, run
+`python tools/transcribe.py <slug> --model small.en` after `set CUDA_VISIBLE_DEVICES=` (CPU, still free). For GPU Whisper also run:
 `pip install nvidia-cublas-cu12 nvidia-cudnn-cu12==9.*`
 
 ## Claude Code
