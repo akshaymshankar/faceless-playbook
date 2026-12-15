@@ -16,3 +16,13 @@ Tip: build a reusable `.blend` with the studio lighting, black world and camera 
 
 Claude can help on the Nitro: it can write Blender Python (`blender -b file.blend -P script.py -a`) to build or
 render a shot headless.
+
+## Shots built entirely in code (Claude)
+`blender/tap_mechanism.py` is a full photoreal mechanism one-take (tap-to-pay: exploded card, chip module flip,
+antenna coil, terminal reader coil, 13.56 MHz field, data exchange, EMV status lights). No external assets.
+- Preview (any machine, even without a GPU): `blender -b -P blender/tap_mechanism.py -- --preview --stills 1 200 270 500 600 --out out/`
+- Final on the Nitro: `blender -b -P blender/tap_mechanism.py -- --gpu --anim --out <media>/episodes/<slug>/blender/tap/`
+  then `ffmpeg -framerate 30 -i <dir>/%04d.png -c:v libx264 -crf 14 -pix_fmt yuv420p tap.mp4`
+- The cloud can run Blender too: `pip install bpy` (PyPI wheel) + `apt install libegl1 libgl1`, then
+  `python blender/tap_mechanism.py -- ...` with the same flags (CPU Cycles, previews only).
+Use it as the template for the next mechanism (copy, swap the models, keep lights/camera/render setup).
