@@ -1,0 +1,9 @@
+{
+ "keywords": [],
+ "music": true,
+ "shots": [
+  {"at": 0, "src": "stills/s01.png", "focus": [0.5, 0.4], "zoom": [1.0, 1.12]}
+ ],
+ "counters": [],
+ "sfx": []
+}
